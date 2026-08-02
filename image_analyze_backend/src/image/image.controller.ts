@@ -16,4 +16,9 @@ export class ImageController {
     return await this.imageService.getImageUrls();
   }
 
+  @Get("/analyze")
+  async extractObjectsFromAllImages() {
+    return await this.imageService.extractObjectsFromAllImages();
+  }
+
 }
