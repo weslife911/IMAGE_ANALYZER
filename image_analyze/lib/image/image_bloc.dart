@@ -6,24 +6,14 @@ part 'image_event.dart';
 part 'image_state.dart';
 
 class ImageBloc extends Bloc<ImageEvent, ImageState> {
-  final ImageRepository imageRepository = ImageRepository();
+  final ImageRepository imageRepository;
 
-  ImageBloc() : super(ImageInitial()) {
-    on<LoadImagesAndAnalysisEvent>((event, emit) async {
+  ImageBloc({required this.imageRepository}) : super(ImageInitialState()) {
+    on<LoadImagesEvent>((event, emit) async {
       emit(ImageLoadingState());
       try {
-        // Fetch images and analysis data concurrently
-        final imagesFuture = imageRepository.fetchImages();
-        final analysisFuture = imageRepository.fetchAnalysis();
-
-        final results = await Future.wait([imagesFuture, analysisFuture]);
-
-        emit(
-          ImageSuccessState(
-            images: results[0] as List<MediaItem>,
-            analysis: results[1] as ImageAnalysisResponse,
-          ),
-        );
+        final images = await imageRepository.fetchImages();
+        emit(ImagesLoadedState(images: images));
       } catch (e) {
         emit(ImageErrorState(message: e.toString()));
       }

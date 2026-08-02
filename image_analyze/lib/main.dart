@@ -16,12 +16,14 @@ class MyApp extends StatelessWidget {
     return RepositoryProvider(
       create: (context) => ImageRepository(),
       child: BlocProvider(
-        create: (context) => ImageBloc(),
+        create: (context) => ImageBloc(
+          imageRepository: RepositoryProvider.of<ImageRepository>(context),
+        )..add(LoadImagesEvent()),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'Image Analyze',
           theme: ThemeData(
-            colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+            colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           ),
           home: ImagesGalleryScreen(),
         ),

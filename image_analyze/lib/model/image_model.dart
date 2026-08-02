@@ -81,3 +81,17 @@ class MediaItem {
 
   Map<String, dynamic> toJson() => {"id": id, "imageUrl": imageUrl};
 }
+
+class DetectedObject {
+  final String label;
+  final List<int> box_2d;
+
+  DetectedObject({required this.label, required this.box_2d});
+
+  factory DetectedObject.fromJson(Map<String, dynamic> json) {
+    return DetectedObject(
+      label: json['label'] ?? 'object',
+      box_2d: List<int>.from(json['box_2d'] ?? [0, 0, 0, 0]),
+    );
+  }
+}

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:image_analyze/model/image_model.dart';
 
@@ -13,11 +15,13 @@ class ImageRepository {
     throw Exception('Failed to load images');
   }
 
-  Future<ImageAnalysisResponse> fetchAnalysis() async {
-    final response = await http.get(Uri.parse('$baseUrl/images/analyze'));
+  Future<List<DetectedObject>> analyzeSingleAssetWithBoxes(int id) async {
+    final response = await http.get(Uri.parse('$baseUrl/images/$id/analyze'));
     if (response.statusCode == 200) {
-      return imageAnalysisResponseFromJson(response.body);
+      final data = json.decode(response.body);
+      final List objectsList = data['objects'] ?? [];
+      return objectsList.map((item) => DetectedObject.fromJson(item)).toList();
     }
-    throw Exception('Failed to load analysis');
+    throw Exception('Failed to analyze asset boxes');
   }
 }

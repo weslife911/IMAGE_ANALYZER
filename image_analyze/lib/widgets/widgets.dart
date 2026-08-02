@@ -1,55 +1,41 @@
 import 'package:flutter/material.dart';
+import 'package:image_analyze/model/image_model.dart';
 
-List<Widget> buildFloatingPointers(List<String> objects) {
-  if (objects.isEmpty) return [];
+Widget buildBoundingBoxOverlay(
+  DetectedObject obj,
+  double maxWidth,
+  double maxHeight,
+) {
+  double ymin = obj.box_2d[0] / 1000.0 * maxHeight;
+  double xmin = obj.box_2d[1] / 1000.0 * maxWidth;
+  double ymax = obj.box_2d[2] / 1000.0 * maxHeight;
+  double xmax = obj.box_2d[3] / 1000.0 * maxWidth;
 
-  final List<Alignment> alignments = [
-    Alignment(-0.6, -0.6),
-    Alignment(0.5, -0.4),
-    Alignment(-0.4, 0.3),
-    Alignment(0.6, 0.5),
-    Alignment(0.0, -0.8),
-    Alignment(-0.7, 0.1),
-    Alignment(0.7, -0.1),
-  ];
-
-  return objects.asMap().entries.map((entry) {
-    int idx = entry.key;
-    String label = entry.value;
-    Alignment alignment = alignments[idx % alignments.length];
-
-    return Align(
-      alignment: alignment,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.75),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.blueAccent, width: 1.5),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black54,
-              blurRadius: 4,
-              offset: Offset(0, 2),
+  return Positioned(
+    top: ymin,
+    left: xmin,
+    width: xmax - xmin,
+    height: ymax - ymin,
+    child: Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.cyanAccent, width: 2),
+        color: Colors.cyanAccent.withOpacity(0.15),
+      ),
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          color: Colors.black87,
+          child: Text(
+            obj.label,
+            style: TextStyle(
+              color: Colors.cyanAccent,
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
             ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.navigation, color: Colors.blueAccent, size: 12),
-            SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
-    );
-  }).toList();
+    ),
+  );
 }

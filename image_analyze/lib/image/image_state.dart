@@ -2,19 +2,16 @@ part of 'image_bloc.dart';
 
 sealed class ImageState {}
 
-final class ImageInitial extends ImageState {}
+final class ImageInitialState extends ImageState {}
 
 class ImageLoadingState extends ImageState {}
 
-class ImageSuccessState extends ImageState {
+class ImagesLoadedState extends ImageState {
   final List<MediaItem> images;
-  final ImageAnalysisResponse analysis;
-
-  ImageSuccessState({required this.images, required this.analysis});
+  ImagesLoadedState({required this.images});
 }
 
 class ImageErrorState extends ImageState {
   final String message;
-
   ImageErrorState({required this.message});
 }
