@@ -71,4 +71,32 @@ export class ImageService {
         return JSON.parse(response.text || '{}');
     }
 
+    async extractObjectsFromSingleAsset(id: number) {
+        const img = await this.imageRepository.findOne({ where: { id } });
+        if (!img) {
+            throw new Error(`Asset with ID ${id} not found`);
+        }
+
+        const ai = new GoogleGenAI({ apiKey: this.configService.get<string>("GEMINI_API_KEY") });
+
+        const url = img.imageUrl;
+        const mediaPart = url.endsWith('.mp4')
+            ? { fileData: { fileUri: url, mimeType: 'video/mp4' } }
+            : url;
+
+        const response = await ai.models.generateContent({
+            model: 'gemini-3.6-flash',
+            contents: [
+                `Analyze this single media asset. List every single visible object, item, or entity present.`,
+                `Return your response as a structured JSON object containing an array under the key "objects".`,
+                mediaPart,
+            ],
+            config: {
+                responseMimeType: 'application/json',
+            },
+        });
+
+        return JSON.parse(response.text || '{}');
+    }
+
 }

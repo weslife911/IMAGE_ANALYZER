@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { ImageService } from './image.service';
 import { CreateImageDto } from './dto/create-image.dto';
 
@@ -19,6 +19,11 @@ export class ImageController {
   @Get("/analyze")
   async extractObjectsFromAllImages() {
     return await this.imageService.extractObjectsFromAllImages();
+  }
+
+  @Get(':id/analyze')
+  async analyzeSingleImage(@Param('id') id: string) {
+    return await this.imageService.extractObjectsFromSingleAsset(Number(id));
   }
 
 }
