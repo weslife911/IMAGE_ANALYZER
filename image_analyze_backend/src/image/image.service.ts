@@ -5,6 +5,9 @@ import { Image } from './entities/image.entity';
 import { Repository } from 'typeorm';
 import { GoogleGenAI } from '@google/genai';
 import { ConfigService } from '@nestjs/config';
+import { InjectQueue } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
+import { BULL_IMAGE } from 'src/constants';
 
 @Injectable()
 export class ImageService {
@@ -12,16 +15,18 @@ export class ImageService {
     constructor(
         @InjectRepository(Image)
         private imageRepository: Repository<Image>,
-        private readonly configService: ConfigService
+        private readonly configService: ConfigService,
+        @InjectQueue(BULL_IMAGE)
+        private readonly imageQueue: Queue
     ) { }
 
     async addImageUrl(imageDto: CreateImageDto) {
         const image = this.imageRepository.create(imageDto);
-        const savedImage = await this.imageRepository.save(image);
+        await this.imageRepository.save(image);
         return {
             success: true,
             message: "Image added successfully"
-        }
+        };
     }
 
     async getImageUrls() {
@@ -29,46 +34,25 @@ export class ImageService {
         return {
             success: true,
             images
-        }
+        };
     }
 
     async extractObjectsFromAllImages() {
         const imagesFromDb = await this.imageRepository.find();
 
-        const ai = new GoogleGenAI({ apiKey: this.configService.get<string>("GEMINI_API_KEY") });
-
-        const contents = [
-            `You are an advanced computer vision asset analyzer. Analyze all ${imagesFromDb.length} provided media items sequentially.`,
-            `For each item, list every single visible object, item, or entity present. Note that some might be images and one might be a video asset.`,
-            `Return your response as a structured JSON object where keys correspond to the asset ID (e.g., "id_1", "id_2", etc.), and values are arrays containing the identified objects/entities with brief descriptive tags.`,
-        ];
-
-        for (const img of imagesFromDb) {
-            contents.push(`--- Asset ID: ${img.id} ---`);
-
-            const url = img.imageUrl;
-
-            if (url.endsWith('.mp4')) {
-                contents.push({
-                    fileData: {
-                        fileUri: url,
-                        mimeType: 'video/mp4',
-                    },
-                } as any);
-            } else {
-                contents.push(url);
+        const jobs = imagesFromDb.map((image) => ({
+            name: "extract-single",
+            data: {
+                id: image.id
             }
-        }
+        }));
 
-        const response = await ai.models.generateContent({
-            model: 'gemini-3.6-flash',
-            contents: contents,
-            config: {
-                responseMimeType: 'application/json',
-            },
-        });
+        await this.imageQueue.addBulk(jobs);
 
-        return JSON.parse(response.text || '{}');
+        return {
+            success: true,
+            message: `Queued ${imagesFromDb.length} images for sequential background processing.`,
+        };
     }
 
     async extractObjectsFromSingleAsset(id: number) {
@@ -98,5 +82,4 @@ export class ImageService {
 
         return JSON.parse(response.text || '{}');
     }
-
 }
