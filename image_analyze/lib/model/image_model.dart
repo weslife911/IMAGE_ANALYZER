@@ -20,7 +20,6 @@ class ImageAnalysisResponse {
   });
 
   factory ImageAnalysisResponse.fromJson(Map<String, dynamic> json) {
-    // Safely parse dynamic keys for object analysis mappings if returned at root level
     Map<String, List<String>>? parsedObjects;
 
     // Check if extra keys exist that represent asset object arrays (e.g., "id_1": [...])
